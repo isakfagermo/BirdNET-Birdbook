@@ -1,0 +1,28 @@
+{
+  "name": "birdnet-companion",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A friendly, installable birdwatching companion (PWA) for BirdNET-Go.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "dev:mock": "pnpm --filter @companion/server mock",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "icons": "node scripts/generate-icons.mjs",
+    "start": "node apps/server/dist/index.js"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

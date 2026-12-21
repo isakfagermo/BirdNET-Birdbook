@@ -1,0 +1,12 @@
+{
+  "generic": "Noe gikk galt.",
+  "loadFailed": "Vi klarte ikke å hente denne informasjonen.",
+  "network": "Får ikke kontakt med fuglestasjonen. Sjekk internettforbindelsen.",
+  "upstream": "Fuglestasjonen svarer ikke akkurat nå.",
+  "notFound": "Fant ikke dette.",
+  "rateLimited": "For mange forespørsler. Vent litt og prøv igjen.",
+  "disabled": "Denne funksjonen er ikke slått på for denne installasjonen.",
+  "audioFailed": "Opptaket kunne ikke spilles av.",
+  "recordingDeleted": "Opptaket er slettet av fuglestasjonen.",
+  "notZero": "Dette betyr ikke at ingen fugler er hørt."
+}

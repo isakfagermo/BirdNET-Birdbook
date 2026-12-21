@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+
+/*
+ * Design tokens. Semantic colours are CSS variables so dark mode only swaps
+ * values. All text/background pairs below were checked for WCAG 2.2 AA.
+ *   ink on bg        #253129 / #F7F6F0  ≈ 12.4:1
+ *   muted on bg      #56625A / #F7F6F0  ≈ 5.9:1
+ *   on-primary       #F7F6F0 / #254D38  ≈ 9.0:1
+ *   primary on bg    #254D38 / #F7F6F0  ≈ 9.0:1
+ *   dark: ink        #E7ECE8 / #111613  ≈ 15:1
+ *   dark: muted      #A3B0A7 / #111613  ≈ 8.3:1
+ *   dark: primary-fg #9FCBAE / #1A211D  ≈ 9.2:1
+ */
+:root {
+  --bg: #f7f6f0;
+  --surface: #ffffff;
+  --surface-2: #e8ede5;
+  --surface-3: #dfe6dc;
+  --ink: #253129;
+  --ink-muted: #56625a;
+  --line: #e2e4dc;
+  --primary: #254d38;
+  --primary-hover: #1d3e2d;
+  --primary-ink: #f7f6f0;
+  /* Primary used as text/icon colour (on bg or surface) */
+  --primary-fg: #254d38;
+  --sage: #738b71;
+  --accent: #c2a16e;
+  --accent-fg: #7a5b2a;
+  --danger: #a23b2a;
+  --success-fg: #2f6b45;
+  --focus: #2d6a9f;
+  --shadow: 0 1px 2px rgb(37 49 41 / 0.06), 0 2px 8px rgb(37 49 41 / 0.05);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111613;
+    --surface: #1a211d;
+    --surface-2: #232c26;
+    --surface-3: #2b352f;
+    --ink: #e7ece8;
+    --ink-muted: #a3b0a7;
+    --line: #2a332d;
+    --primary: #2f5e45;
+    --primary-hover: #376c50;
+    --primary-ink: #f7f6f0;
+    --primary-fg: #9fcbae;
+    --sage: #8fa58d;
+    --accent: #c9ab7c;
+    --accent-fg: #d9bf94;
+    --danger: #f08a78;
+    --success-fg: #8fd1a6;
+    --focus: #8cc3f2;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-fg: var(--primary-fg);
+  --color-sage: var(--sage);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-success-fg: var(--success-fg);
+  --shadow-card: var(--shadow);
+  --radius-card: 16px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss01";
+    overscroll-behavior-y: none;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button {
+    cursor: pointer;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pl-safe {
+    padding-left: env(safe-area-inset-left);
+  }
+  .pr-safe {
+    padding-right: env(safe-area-inset-right);
+  }
+  /* Page gutter that also respects notches/rounded corners in landscape. */
+  .px-page {
+    --gutter: 1rem;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  @media (min-width: 40rem) {
+    .px-page {
+      --gutter: 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .px-page {
+      --gutter: 2.5rem;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 240ms ease-out both;
+}
+
+@keyframes highlight {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+.animate-highlight {
+  animation: highlight 1.2s ease-out 2;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 50%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
+}

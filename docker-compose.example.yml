@@ -1,0 +1,122 @@
+# BirdNET-Go Companion: Docker Compose setup for a host that already runs
+# BirdNET-Go in Docker and already has a Cloudflare Tunnel (cloudflared).
+#
+#   1. cp docker-compose.example.yml docker-compose.yml   (your copy is git-ignored)
+#   2. Edit the values marked  <-- CHANGE  below.
+#   3. docker compose up -d --build
+#   4. In Cloudflare, point a public hostname at  http://birdnet-companion:3000
+#
+# Full guide: docs/DEPLOYMENT.md. Every setting: docs/CONFIGURATION.md.
+#
+# Nothing is published on the host. Visitors reach the companion only through your
+# tunnel, and BirdNET-Go is never exposed: the companion talks to it privately.
+# (No tunnel yet? Use docker-compose.with-tunnel.yml, which bundles cloudflared.)
+
+name: birdnet-companion
+
+services:
+  companion:
+    build:
+      context: .
+      args:
+        APP_VERSION: "0.1.0"
+    image: birdnet-companion:local
+    restart: unless-stopped
+
+    environment:
+      # --- Branding -----------------------------------------------------------
+      APP_NAME: "Hagefugler"                     # <-- CHANGE: title at the top of Home
+      APP_SHORT_NAME: "Hagefugler"               # label under the phone home-screen icon (max 30)
+      # APP_DESCRIPTION: "Fugler som er hørt i hagen vår"
+      # Language for first-time visitors: en | nb. Leave empty to follow the
+      # visitor's browser language (falling back to English).
+      APP_DEFAULT_LOCALE: ""
+
+      # --- Station ------------------------------------------------------------
+      APP_TIMEZONE: "Europe/Oslo"                # same as BirdNET-Go's TZ
+      PUBLIC_BASE_URL: "https://birds.example.com"   # <-- CHANGE: the address visitors use
+
+      # --- BirdNET-Go (private) -----------------------------------------------
+      # BirdNET-Go's container name and port, as seen on its Docker network.
+      BIRDNET_BASE_URL: "http://birdnet-go:8080"     # <-- CHANGE if your container is named differently
+      # Only if BirdNET-Go requires a login (see "secrets" below):
+      # BIRDNET_USERNAME: "companion"
+      # BIRDNET_PASSWORD_FILE: /run/secrets/birdnet_password
+
+      # --- What visitors can do -----------------------------------------------
+      ENABLE_RECORDINGS: "true"                  # play saved recordings
+      ENABLE_LIVE_AUDIO: "true"                  # listen live (see docs/DEPLOYMENT.md §6)
+      ENABLE_DOWNLOADS: "false"                  # download recordings as files
+      ENABLE_SPECTROGRAMS: "true"
+      ENABLE_STATISTICS: "true"
+      ENABLE_DESCRIPTIONS: "true"                # short Wikipedia texts
+      # LIVE_QUIET_HOURS: "22:00-06:00"          # live audio off at night (station time)
+      # LIVE_SOURCES: ""                         # empty = every source, with neutral names
+      MAX_LIVE_LISTENERS: "10"
+
+      # --- Network ------------------------------------------------------------
+      # Visitor IPs (for rate limits) are only read from the tunnel. Give the
+      # name of your cloudflared container; it is looked up on the shared
+      # network and followed if its address changes. IPs/CIDRs also work.
+      TRUSTED_PROXIES: "cloudflared"             # <-- CHANGE to your cloudflared container's name
+      LOG_LEVEL: "info"
+
+      # Create ./control/disable-audio on the host to stop all public audio at once.
+      AUDIO_KILL_SWITCH_FILE: /control/disable-audio
+
+    volumes:
+      - ./control:/control:ro
+      # Species photos cached by the companion, kept across restarts and updates.
+      - image-cache:/cache
+
+    networks:
+      birdnet: {}
+      tunnel:
+        # The name to use as the service URL in your Cloudflare public hostname.
+        aliases: [birdnet-companion]
+
+    # Only for testing on your LAN before the tunnel is set up; keep commented after.
+    # ports:
+    #   - "127.0.0.1:3000:3000"
+
+    # secrets: [birdnet_password]
+
+    # --- Hardening (no need to change) ---------------------------------------
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  image-cache:
+
+networks:
+  # The Docker network BirdNET-Go is on. Find it with:
+  #   docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' birdnet-go
+  birdnet:
+    external: true
+    name: birdnet-go_default                     # <-- CHANGE
+  # The Docker network your cloudflared container is on (same command, for cloudflared).
+  # If cloudflared and BirdNET-Go share one network, delete this block and the
+  # "tunnel:" entry under the service's networks, and put the alias under "birdnet:".
+  tunnel:
+    external: true
+    name: cloudflared_default                    # <-- CHANGE
+
+# secrets:
+#   birdnet_password:
+#     file: ./secrets/birdnet_password.txt

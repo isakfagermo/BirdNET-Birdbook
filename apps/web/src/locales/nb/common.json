@@ -1,0 +1,102 @@
+{
+  "nav": {
+    "home": "Hjem",
+    "birds": "Fugler",
+    "recordings": "Opptak",
+    "statistics": "Statistikk",
+    "live": "Direkte",
+    "main": "Hovednavigasjon"
+  },
+  "language": {
+    "label": "Språk",
+    "en": "English",
+    "nb": "Norsk",
+    "switchTo": "Bytt språk til {{language}}"
+  },
+  "detections_one": "{{count, number}} registrering",
+  "detections_other": "{{count, number}} registreringer",
+  "species_one": "{{count, number}} art",
+  "species_other": "{{count, number}} arter",
+  "confidence": "{{value}} sikkerhet",
+  "confidenceShort": "Sikkerhet",
+  "confidenceHelp": "Hvor sikker BirdNET er på artsbestemmelsen. Dette er et anslag, ikke en bekreftet sannsynlighet.",
+  "atTime": "kl. {{time}}",
+  "timeShort": "Kl. {{time}}",
+  "today": "I dag",
+  "yesterday": "I går",
+  "heardToday": "Hørt i dag",
+  "heardYesterday": "Hørt i går",
+  "heardOn": "Hørt {{date}}",
+  "heardAgo": "Hørt {{ago}}",
+  "never": "Aldri",
+  "new": "Ny",
+  "newSpecies": "Ny art",
+  "seeAll": "Se alle",
+  "showAll": "Vis alle",
+  "showLess": "Vis færre",
+  "loadMore": "Last inn flere",
+  "loading": "Laster…",
+  "retry": "Prøv igjen",
+  "back": "Tilbake",
+  "close": "Lukk",
+  "play": "Spill av",
+  "pause": "Pause",
+  "stop": "Stopp",
+  "playRecordingOf": "Spill av opptak av {{name}}",
+  "pauseRecordingOf": "Sett opptak av {{name}} på pause",
+  "noRecording": "Opptaket er ikke tatt vare på",
+  "recordingPending": "Opptaket lagres…",
+  "details": "Detaljer",
+  "scientificName": "Vitenskapelig navn",
+  "photo": {
+    "credit": "Foto",
+    "by": "Foto: {{author}}",
+    "license": "Lisens",
+    "source": "Kilde",
+    "creditTitle": "Bildekreditering",
+    "none": "Ingen bilde tilgjengelig"
+  },
+  "status": {
+    "offline": "Du er frakoblet. Viser informasjon lagret {{time}}.",
+    "offlineNoTime": "Du er frakoblet. Noe informasjon kan være utdatert.",
+    "upstreamDown": "Fuglestasjonen svarer ikke akkurat nå. Informasjonen kan være utdatert.",
+    "reconnecting": "Kobler til på nytt…",
+    "live": "Direkte"
+  },
+  "update": {
+    "available": "En ny versjon av appen er klar.",
+    "apply": "Oppdater nå",
+    "later": "Senere"
+  },
+  "player": {
+    "nowPlaying": "Spilles nå",
+    "liveGarden": "Direkte fra hagen",
+    "recording": "Opptak",
+    "seek": "Spol",
+    "position": "{{current}} av {{total}}",
+    "closePlayer": "Stopp og lukk avspilleren"
+  },
+  "verification": {
+    "confirmed": "Bekreftet",
+    "rejected": "Markert som feil",
+    "unreviewed": "Ikke gjennomgått",
+    "unknown": "Ukjent"
+  },
+  "sort": {
+    "label": "Sorter",
+    "recent": "Sist hørt",
+    "count": "Flest registreringer",
+    "alphabetical": "A–Å",
+    "earliest": "Først hørt i dag",
+    "newest": "Nyeste først",
+    "oldest": "Eldste først",
+    "confidence": "Høyest sikkerhet",
+    "firstSeen": "Sist oppdaget"
+  },
+  "notFound": {
+    "title": "Fant ikke siden",
+    "body": "Vi fant ikke siden du lette etter.",
+    "home": "Gå til forsiden"
+  },
+  "skipToContent": "Hopp til innhold"
+}

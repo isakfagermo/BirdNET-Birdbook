@@ -1,0 +1,17 @@
+node_modules/
+.cache/
+dist/
+dev-dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+playwright-report/
+test-results/
+**/mock-data/hls/
+# Your own compose file (copied from docker-compose.example.yml)
+docker-compose.yml
+control/disable-audio
+secrets/

@@ -1,0 +1,139 @@
+# BirdNET-Go Companion — deployment WITH its own Cloudflare Tunnel (bundled cloudflared).
+# Already have a tunnel? Use docker-compose.example.yml instead.
+#
+#   1. cp .env.example .env   and edit it (at minimum BIRDNET_BASE_URL and CLOUDFLARE_TUNNEL_TOKEN)
+#   2. docker compose -f docker-compose.with-tunnel.yml up -d --build
+#
+# Nothing is published on the host: the only way in from the internet is the
+# outbound-only tunnel. BirdNET-Go itself is never exposed. See docs/DEPLOYMENT.md.
+
+name: birdnet-companion
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  companion:
+    <<: *hardening
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-0.1.0}
+    image: ${COMPANION_IMAGE:-birdnet-companion:local}
+    # Values come from .env (compose interpolation). The tunnel token is deliberately
+    # NOT passed to this container.
+    environment:
+      NODE_ENV: production
+      # Default language for first-time visitors (en | nb). Leave empty to follow the
+      # visitor's browser language, falling back to English.
+      APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE:-}
+      APP_NAME: ${APP_NAME:-}
+      APP_SHORT_NAME: ${APP_SHORT_NAME:-}
+      APP_DESCRIPTION: ${APP_DESCRIPTION:-}
+      APP_THEME_COLOR: ${APP_THEME_COLOR:-}
+      APP_ICON_DIR: ${APP_ICON_DIR:-}
+      APP_TIMEZONE: ${APP_TIMEZONE:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      BIRDNET_BASE_URL: ${BIRDNET_BASE_URL:?set BIRDNET_BASE_URL in .env}
+      BIRDNET_USERNAME: ${BIRDNET_USERNAME:-}
+      BIRDNET_PASSWORD_FILE: ${BIRDNET_PASSWORD_FILE:-}
+      BIRDNET_TIMEOUT_MS: ${BIRDNET_TIMEOUT_MS:-}
+      ENABLE_RECORDINGS: ${ENABLE_RECORDINGS:-}
+      ENABLE_LIVE_AUDIO: ${ENABLE_LIVE_AUDIO:-}
+      ENABLE_SPECTROGRAMS: ${ENABLE_SPECTROGRAMS:-}
+      ENABLE_STATISTICS: ${ENABLE_STATISTICS:-}
+      ENABLE_DOWNLOADS: ${ENABLE_DOWNLOADS:-}
+      ENABLE_DESCRIPTIONS: ${ENABLE_DESCRIPTIONS:-}
+      LIVE_SOURCES: ${LIVE_SOURCES:-}
+      LIVE_QUIET_HOURS: ${LIVE_QUIET_HOURS:-}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-}
+      MAX_PAGE_SIZE: ${MAX_PAGE_SIZE:-}
+      MAX_LIVE_LISTENERS: ${MAX_LIVE_LISTENERS:-}
+      MAX_LIVE_SESSION_MINUTES: ${MAX_LIVE_SESSION_MINUTES:-}
+      MAX_EVENT_CLIENTS: ${MAX_EVENT_CLIENTS:-}
+      MAX_UPSTREAM_CONCURRENCY: ${MAX_UPSTREAM_CONCURRENCY:-}
+      RATE_LIMIT_GENERAL: ${RATE_LIMIT_GENERAL:-}
+      RATE_LIMIT_STATISTICS: ${RATE_LIMIT_STATISTICS:-}
+      RATE_LIMIT_MEDIA: ${RATE_LIMIT_MEDIA:-}
+      RATE_LIMIT_LIVE_CREATE: ${RATE_LIMIT_LIVE_CREATE:-}
+      RATE_LIMIT_LIVE_SEGMENTS: ${RATE_LIMIT_LIVE_SEGMENTS:-}
+      # Only cloudflared (fixed address below) may tell the gateway who the visitor is.
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-${TUNNEL_CLOUDFLARED_IP:-172.30.249.10}/32}
+      ENABLE_HSTS: ${ENABLE_HSTS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
+      AUDIO_KILL_SWITCH_FILE: /control/disable-audio
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    volumes:
+      # Create ./control/disable-audio on the host to stop all public audio immediately.
+      - ./control:/control:ro
+      # Species photos cached by the gateway, kept across restarts and updates.
+      - image-cache:/cache
+    # Uncomment to give the gateway a BirdNET-Go password via a Docker secret
+    # (then set BIRDNET_USERNAME and BIRDNET_PASSWORD_FILE=/run/secrets/birdnet_password).
+    # secrets: [birdnet_password]
+    networks:
+      - tunnel
+      - birdnet
+    # For local testing only — keep commented in production so the tunnel is the only way in.
+    # ports:
+    #   - "127.0.0.1:3000:3000"
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  cloudflared:
+    <<: *hardening
+    # Pin to a specific version (or digest) you have reviewed, and update deliberately.
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    command: tunnel --no-autoupdate --metrics 127.0.0.1:2000 run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    user: "65532:65532"
+    networks:
+      tunnel:
+        ipv4_address: ${TUNNEL_CLOUDFLARED_IP:-172.30.249.10}
+    depends_on:
+      companion:
+        condition: service_healthy
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+
+volumes:
+  image-cache:
+
+networks:
+  # Shared only by the companion and cloudflared.
+  tunnel:
+    driver: bridge
+    ipam:
+      config:
+        # Change if it collides with a network you already use (and TUNNEL_CLOUDFLARED_IP with it).
+        - subnet: ${TUNNEL_SUBNET:-172.30.249.0/28}
+  # The Docker network BirdNET-Go runs on, so the gateway can reach it privately
+  # (e.g. BIRDNET_BASE_URL=http://birdnet-go:8080). Run `docker network ls` to find it.
+  # If BirdNET-Go runs on the host network instead, remove this network and use
+  # BIRDNET_BASE_URL=http://host.docker.internal:8080 together with
+  #   extra_hosts: ["host.docker.internal:host-gateway"]
+  # on the companion service.
+  birdnet:
+    external: true
+    name: ${BIRDNET_DOCKER_NETWORK:-birdnet-go_default}
+
+# secrets:
+#   birdnet_password:
+#     file: ./secrets/birdnet_password.txt

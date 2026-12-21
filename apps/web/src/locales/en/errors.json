@@ -1,0 +1,12 @@
+{
+  "generic": "Something went wrong.",
+  "loadFailed": "We couldn't load this information.",
+  "network": "Can't reach the bird station. Check your internet connection.",
+  "upstream": "The bird station is not responding right now.",
+  "notFound": "This could not be found.",
+  "rateLimited": "Too many requests. Please wait a moment and try again.",
+  "disabled": "This feature is not enabled on this installation.",
+  "audioFailed": "The recording could not be played.",
+  "recordingDeleted": "This recording has been deleted by the bird station.",
+  "notZero": "This does not mean no birds were heard."
+}

@@ -1,0 +1,102 @@
+{
+  "nav": {
+    "home": "Home",
+    "birds": "Birds",
+    "recordings": "Recordings",
+    "statistics": "Statistics",
+    "live": "Live",
+    "main": "Main navigation"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "nb": "Norsk",
+    "switchTo": "Switch language to {{language}}"
+  },
+  "detections_one": "{{count, number}} detection",
+  "detections_other": "{{count, number}} detections",
+  "species_one": "{{count, number}} species",
+  "species_other": "{{count, number}} species",
+  "confidence": "{{value}} confidence",
+  "confidenceShort": "Confidence",
+  "confidenceHelp": "How sure BirdNET is about the identification. It is an estimate, not a verified probability.",
+  "atTime": "at {{time}}",
+  "timeShort": "{{time}}",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "heardToday": "Heard today",
+  "heardYesterday": "Heard yesterday",
+  "heardOn": "Heard {{date}}",
+  "heardAgo": "Heard {{ago}}",
+  "never": "Never",
+  "new": "New",
+  "newSpecies": "New species",
+  "seeAll": "See all",
+  "showAll": "Show all",
+  "showLess": "Show less",
+  "loadMore": "Load more",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "back": "Back",
+  "close": "Close",
+  "play": "Play",
+  "pause": "Pause",
+  "stop": "Stop",
+  "playRecordingOf": "Play recording of {{name}}",
+  "pauseRecordingOf": "Pause recording of {{name}}",
+  "noRecording": "No recording kept",
+  "recordingPending": "Recording is being saved…",
+  "details": "Details",
+  "scientificName": "Scientific name",
+  "photo": {
+    "credit": "Photo",
+    "by": "Photo: {{author}}",
+    "license": "Licence",
+    "source": "Source",
+    "creditTitle": "Image credit",
+    "none": "No photo available"
+  },
+  "status": {
+    "offline": "You are offline. Showing information saved {{time}}.",
+    "offlineNoTime": "You are offline. Some information may be out of date.",
+    "upstreamDown": "The bird station is not responding right now. Information shown may be out of date.",
+    "reconnecting": "Reconnecting…",
+    "live": "Live"
+  },
+  "update": {
+    "available": "A new version of the app is ready.",
+    "apply": "Update now",
+    "later": "Later"
+  },
+  "player": {
+    "nowPlaying": "Now playing",
+    "liveGarden": "Live from the garden",
+    "recording": "Recording",
+    "seek": "Seek",
+    "position": "{{current}} of {{total}}",
+    "closePlayer": "Stop and close player"
+  },
+  "verification": {
+    "confirmed": "Confirmed",
+    "rejected": "Marked as incorrect",
+    "unreviewed": "Not reviewed",
+    "unknown": "Unknown"
+  },
+  "sort": {
+    "label": "Sort",
+    "recent": "Most recent",
+    "count": "Most detections",
+    "alphabetical": "A–Z",
+    "earliest": "Earliest today",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "confidence": "Highest confidence",
+    "firstSeen": "Recently discovered"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "We couldn't find that page.",
+    "home": "Go to home"
+  },
+  "skipToContent": "Skip to content"
+}
